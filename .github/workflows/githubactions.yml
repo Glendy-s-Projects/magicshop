@@ -1,10 +1,9 @@
 name: MagicShop CI/CD
 
 on:
-  pull_request:
+  push:
     branches:
-      - main
-      - develop
+      - '**'
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -47,23 +46,37 @@ jobs:
           fetch-depth: 0
 
       - name: Verify branch is up to date with base branch
+        shell: bash
+        env:
+          SOURCE_BRANCH: ${{ github.ref_name }}
         run: |
-          echo "🔍 Validando que tu rama esté actualizada con ${{ github.base_ref }}..."
-          git fetch origin ${{ github.base_ref }}
-          MERGE_BASE=$(git merge-base HEAD origin/${{ github.base_ref }})
-          BASE_HEAD=$(git rev-parse origin/${{ github.base_ref }})
+          if [ "$SOURCE_BRANCH" = "main" ]; then
+            echo "✅ Rama main: se omite la validación contra rama base."
+            exit 0
+          fi
+
+          if [ "$SOURCE_BRANCH" = "develop" ]; then
+            BASE_BRANCH="main"
+          else
+            BASE_BRANCH="develop"
+          fi
+
+          echo "🔍 Validando que tu rama ($SOURCE_BRANCH) esté actualizada con $BASE_BRANCH..."
+          git fetch origin "$BASE_BRANCH"
+          MERGE_BASE=$(git merge-base HEAD "origin/$BASE_BRANCH")
+          BASE_HEAD=$(git rev-parse "origin/$BASE_BRANCH")
           if [ "$MERGE_BASE" != "$BASE_HEAD" ]; then
             echo ""
-            echo "❌ Tu rama no incluye los últimos cambios de ${{ github.base_ref }}"
+            echo "❌ Tu rama no incluye los últimos cambios de $BASE_BRANCH"
             echo ""
             echo "📋 Para actualizar tu rama ejecuta:"
-            echo "   git checkout ${{ github.head_ref }}"
-            echo "   git pull origin ${{ github.base_ref }}"
+            echo "   git checkout $SOURCE_BRANCH"
+            echo "   git pull origin $BASE_BRANCH"
             echo "   git push"
             echo ""
             exit 1
           fi
-          echo "✅ La rama ${{ github.head_ref }} está actualizada con ${{ github.base_ref }}"
+          echo "✅ La rama $SOURCE_BRANCH está actualizada con $BASE_BRANCH"
 
   lint:
     needs: [branch-check]
@@ -127,7 +140,7 @@ jobs:
 
   playwright:
     needs: [branch-check]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
 
     steps:
@@ -259,3 +272,61 @@ jobs:
           SPOTIFY_TOKEN_URL: ${{ secrets.SPOTIFY_TOKEN_URL }}
           NEXT_PUBLIC_SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
           NEXT_PUBLIC_BASE_URL: http://localhost:3000
+
+  create-pull-request:
+    name: Create pull request
+    needs: [lint, typecheck, test, playwright, build]
+    if: github.event_name == 'push' && github.ref_name != 'main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Select destination branch
+        id: destination
+        shell: bash
+        env:
+          SOURCE_BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ "$SOURCE_BRANCH" = "develop" ]; then
+            echo "branch=main" >> "$GITHUB_OUTPUT"
+          else
+            echo "branch=develop" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create pull request if one is not already open
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE_BRANCH: ${{ github.ref_name }}
+          BASE_BRANCH: ${{ steps.destination.outputs.branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          open_pr=$(gh pr list \
+            --state open \
+            --head "${GITHUB_REPOSITORY_OWNER}:${SOURCE_BRANCH}" \
+            --base "$BASE_BRANCH" \
+            --json number \
+            --jq '.[0].number // empty')
+
+          if [[ -n "$open_pr" ]]; then
+            echo "Pull request #$open_pr already exists; it will include the pushed commits."
+          else
+            if create_output=$(gh pr create \
+              --base "$BASE_BRANCH" \
+              --head "$SOURCE_BRANCH" \
+              --title "Integrate $SOURCE_BRANCH into $BASE_BRANCH" \
+              --body "All CI checks (lint, typecheck, unit tests, Playwright E2E, and build) passed for this branch. Please review and merge when ready." 2>&1); then
+              echo "$create_output"
+            else
+              create_status=$?
+              if grep -qi "a pull request for branch .* already exists" <<< "$create_output"; then
+                echo "A pull request from $SOURCE_BRANCH to $BASE_BRANCH already exists; skipping creation."
+              else
+                printf '%s\n' "$create_output" >&2
+                exit "$create_status"
+              fi
+            fi
+          fi
