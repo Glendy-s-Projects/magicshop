@@ -2,6 +2,7 @@
   "name": "magicshop",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@10.19.0",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
@@ -13,16 +14,16 @@
     "test:unit:watch": "jest --watch --maxWorkers=1",
     "test:unit:serial": "jest --runInBand",
     "test:unit:coverage": "jest --coverage",
-    "test:all": "npm run test:unit && npm run test:e2e",
-    "test:ci": "npm run test:unit:coverage && npm run test:e2e",
+    "test:all": "pnpm run test:unit && pnpm run test:e2e",
+    "test:ci": "pnpm run test:unit:coverage && pnpm run test:e2e",
     "test:e2e": "playwright test",
     "test:e2e:ci": "cross-env CI=true playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:debug": "playwright test --debug",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:report": "playwright show-report",
-    "check:all": "npm run eslint && npm run test && npm run build ",
-    "check:build": "npm run type-check && npm run lint && npm run build"
+    "check:all": "pnpm run lint && pnpm run test:unit && pnpm run build",
+    "check:build": "pnpm run typecheck && pnpm run lint && pnpm run build"
   },
   "dependencies": {
     "@base-ui/react": "^1.2.0",
@@ -58,6 +59,7 @@
   },
   "devDependencies": {
     "@babel/preset-typescript": "^7.27.0",
+    "@eslint/eslintrc": "^3.3.7",
     "@playwright/test": "^1.52.0",
     "@tailwindcss/postcss": "^4",
     "@tanstack/eslint-plugin-query": "^5.99.2",
