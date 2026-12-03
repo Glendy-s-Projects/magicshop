@@ -1,37 +1,83 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import ImageResult from "@/app/birthdayline/ImageResult";
 import useRequestInfo from "@/hooks/useRequestInfo";
+import useEmblaCarousel from "embla-carousel-react";
+
+jest.mock("next/image", () => ({
+  __esModule: true,
+  default: (props: React.ImgHTMLAttributes<HTMLImageElement>) => (
+    <img {...props} alt={props.alt} />
+  ),
+}));
 
 jest.mock("@/hooks/useRequestInfo", () => ({
   __esModule: true,
   default: jest.fn(),
 }));
 
-jest.mock("next/image", () => ({
-  __esModule: true,
-  default: (props: { src: string; alt: string }) => (
-    <img src={props.src} alt={props.alt} />
-  ),
-}));
+const mockScrollPrev = jest.fn();
+const mockScrollNext = jest.fn();
+const mockEmblaRef = jest.fn();
 
 jest.mock("embla-carousel-react", () => ({
   __esModule: true,
-  default: () => [jest.fn(), undefined],
+  default: jest.fn(),
 }));
 
 describe("ImageResult Birthdayline", () => {
   beforeEach(() => {
-    (useRequestInfo as jest.Mock).mockReturnValue({
-      usuario: { name: "ARMY", diseño: "Jin" },
-    });
+    jest.clearAllMocks();
+    (useEmblaCarousel as unknown as jest.Mock).mockReturnValue([
+      mockEmblaRef,
+      { scrollPrev: mockScrollPrev, scrollNext: mockScrollNext },
+    ]);
   });
 
-  it("muestra la imagen de Seokjin cuando se selecciona Jin", () => {
+  it.each([
+    ["Namjoon", "/septemberline/Namjoon-Birthday.webp", "Namjoon Birthday"],
+    ["Jungkook", "/septemberline/Jungkook-Birthday.webp", "Jungkook Birthday"],
+    ["Jimin", "/septemberline/Jimin-Birthday.webp", "Jimin Birthday"],
+    ["Jin", "/septemberline/Seokjin-Birthday.webp", "Jin Birthday"],
+  ])(
+    "renderiza la imagen correspondiente para %s con el nombre del usuario",
+    (diseño, expectedSrc, expectedAlt) => {
+      (useRequestInfo as jest.Mock).mockReturnValue({
+        usuario: { name: "ARMY", diseño },
+      });
+
+      render(<ImageResult />);
+
+      const image = screen.getByRole("img", { name: expectedAlt });
+      expect(image).toBeInTheDocument();
+      expect(image).toHaveAttribute("src", expectedSrc);
+      expect(screen.getByText("With Love - ARMY")).toBeInTheDocument();
+    },
+  );
+
+  it("renderiza el carrusel cuando el diseño es Ambos y navega entre imágenes", () => {
+    (useRequestInfo as jest.Mock).mockReturnValue({
+      usuario: { name: "ARMY", diseño: "Ambos" },
+    });
+
     render(<ImageResult />);
 
-    expect(screen.getByRole("img", { name: "Jin Birthday" })).toHaveAttribute(
+    const namjoonImg = screen.getByRole("img", { name: "Namjoon Birthday" });
+    const jungkookImg = screen.getByRole("img", { name: "Jungkook Birthday" });
+    expect(namjoonImg).toHaveAttribute(
       "src",
-      "/septemberline/Seokjin-Birthday.webp",
+      "/septemberline/Namjoon-Birthday.webp",
     );
+    expect(jungkookImg).toHaveAttribute(
+      "src",
+      "/septemberline/Jungkook-Birthday.webp",
+    );
+    expect(screen.getAllByText("With Love - ARMY")).toHaveLength(2);
+
+    const [prevButton, nextButton] = screen.getAllByRole("button");
+    fireEvent.click(prevButton);
+    fireEvent.click(nextButton);
+
+    expect(mockScrollPrev).toHaveBeenCalledTimes(1);
+    expect(mockScrollNext).toHaveBeenCalledTimes(1);
   });
 });

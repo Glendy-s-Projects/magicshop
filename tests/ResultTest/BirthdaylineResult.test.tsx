@@ -20,10 +20,10 @@ jest.mock("@/utils/Fonts", () => ({
 
 jest.mock("@/app/birthdayline/ImageResult", () => ({
   __esModule: true,
-  default: () => <div data-testid="septemberline-image-result" />,
+  default: () => <div data-testid="birthdayline-image-result" />,
 }));
 
-describe("Resultado Septemberline", () => {
+describe("Resultado Birthdayline", () => {
   const mockHandleDownloadImage = jest.fn();
   const mockHandleResetContent = jest.fn();
 
@@ -37,13 +37,16 @@ describe("Resultado Septemberline", () => {
     });
   });
 
-  it("renderiza la imagen y los botones Download y Restart", () => {
-    render(<Resultado />);
+  it("renderiza la imagen dentro del contenedor print y los botones Download y Restart", () => {
+    const { container } = render(<Resultado />);
 
+    expect(container.querySelector("#print")).toBeInTheDocument();
     expect(
-      screen.getByTestId("septemberline-image-result"),
+      screen.getByTestId("birthdayline-image-result"),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Download" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Download" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Restart" })).toBeInTheDocument();
   });
 

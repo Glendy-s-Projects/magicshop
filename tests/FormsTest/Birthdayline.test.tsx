@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import Formulario from "../../src/app/birthdayline/Formulario";
+import Formulario from "@/app/birthdayline/Formulario";
 import useRequestInfo from "@/hooks/useRequestInfo";
 
 jest.mock("@/utils/Fonts", () => ({
@@ -16,10 +16,12 @@ let submittedName = "";
 const mockHandleNameH = jest.fn((event: { target: { value: string } }) => {
   submittedName = event.target.value;
 });
-const mockHandleSubmit = jest.fn();
+const mockHandleSubmit = jest.fn((e?: { preventDefault?: () => void }) => {
+  e?.preventDefault?.();
+});
 const mockUsuarioGenerado = jest.fn();
 
-describe("Formulario Septemberline", () => {
+describe("Formulario Birthdayline", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     submittedName = "";
@@ -37,7 +39,9 @@ describe("Formulario Septemberline", () => {
   it("renderiza el texto de bienvenida y el formulario", () => {
     render(<Formulario />);
     expect(
-      screen.getByText(/Enter your name to wish the Birthday-Line 2026/i),
+      screen.getByText(
+        /Enter your name to wish the Birthday-Line 2026 a Happy Birthday!/i,
+      ),
     ).toBeInTheDocument();
     expect(screen.getByTestId("form")).toBeInTheDocument();
   });
@@ -50,26 +54,6 @@ describe("Formulario Septemberline", () => {
     expect(screen.getByText("Jin")).toBeInTheDocument();
   });
 
-  it("permite seleccionar Jin cuando se ingresó un nombre", () => {
-    (useRequestInfo as jest.Mock).mockReturnValue({
-      usuario: { name: "ARMY", diseño: "" },
-      handleNameH: mockHandleNameH,
-      handleSubmit: mockHandleSubmit,
-      usuarioGenerado: mockUsuarioGenerado,
-      maxFromLimitH: 16,
-      isMaxFromLimitReachedH: false,
-      charCountFrom: 0,
-    });
-
-    render(<Formulario />);
-    const jinOption = screen.getByLabelText("Jin");
-
-    expect(jinOption).toBeEnabled();
-    fireEvent.click(jinOption);
-
-    expect(mockUsuarioGenerado).toHaveBeenCalledTimes(1);
-  });
-
   it("envía el cambio del campo de nombre a su manejador", () => {
     render(<Formulario />);
     const input = screen.getByRole("textbox");
@@ -78,5 +62,61 @@ describe("Formulario Septemberline", () => {
 
     expect(mockHandleNameH).toHaveBeenCalled();
     expect(submittedName).toBe("ARMY");
+  });
+
+  it("deshabilita las opciones y el botón Generate cuando no hay nombre", () => {
+    render(<Formulario />);
+
+    const radios = screen.getAllByRole("radio");
+    expect(radios).toHaveLength(4);
+    radios.forEach((radio) => {
+      expect(radio).toBeDisabled();
+    });
+
+    expect(screen.getByRole("button", { name: "Generate" })).toBeDisabled();
+  });
+
+  it("habilita las opciones al ingresar nombre y llama a usuarioGenerado al seleccionar una", () => {
+    (useRequestInfo as jest.Mock).mockReturnValue({
+      usuario: { name: "ARMY", diseño: "" },
+      handleNameH: mockHandleNameH,
+      handleSubmit: mockHandleSubmit,
+      usuarioGenerado: mockUsuarioGenerado,
+      maxFromLimitH: 16,
+      isMaxFromLimitReachedH: false,
+      charCountFrom: 4,
+    });
+
+    render(<Formulario />);
+
+    const jinRadio = screen.getByDisplayValue("Jin");
+    expect(jinRadio).toBeEnabled();
+
+    fireEvent.click(jinRadio);
+
+    expect(mockUsuarioGenerado).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Generate" })).toBeDisabled();
+  });
+
+  it("habilita Generate y envía el formulario cuando hay nombre y diseño", () => {
+    (useRequestInfo as jest.Mock).mockReturnValue({
+      usuario: { name: "ARMY", diseño: "Jin" },
+      handleNameH: mockHandleNameH,
+      handleSubmit: mockHandleSubmit,
+      usuarioGenerado: mockUsuarioGenerado,
+      maxFromLimitH: 16,
+      isMaxFromLimitReachedH: false,
+      charCountFrom: 4,
+    });
+
+    render(<Formulario />);
+
+    expect(screen.getByDisplayValue("Jin")).toBeChecked();
+    const generateButton = screen.getByRole("button", { name: "Generate" });
+    expect(generateButton).toBeEnabled();
+
+    fireEvent.submit(screen.getByTestId("form"));
+
+    expect(mockHandleSubmit).toHaveBeenCalledTimes(1);
   });
 });
