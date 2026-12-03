@@ -59,6 +59,7 @@
   },
   "devDependencies": {
     "@babel/preset-typescript": "^7.27.0",
+    "@eslint/eslintrc": "^3.3.7",
     "@playwright/test": "^1.52.0",
     "@tailwindcss/postcss": "^4",
     "@tanstack/eslint-plugin-query": "^5.99.2",
