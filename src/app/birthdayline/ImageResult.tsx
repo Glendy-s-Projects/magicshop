@@ -75,7 +75,9 @@ const ImageResult = () => {
     ? "/septemberline/Namjoon-Birthday.webp" 
     :  diseño === "Jungkook"
     ? "/septemberline/Jungkook-Birthday.webp" 
-    : "/septemberline/Jimin-Birthday.webp";
+    :  diseño === "Jimin" 
+    ? "/septemberline/Jimin-Birthday.webp"
+    : "/septemberline/Seokjin-Birthday.webp"
 
   return (
     <div className={`shadow-md rounded-xl w-96 max-w-full relative `}>
