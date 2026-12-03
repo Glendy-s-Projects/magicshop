@@ -51,7 +51,7 @@ export default defineConfig({
   ],
 
   webServer: {
-    command: isCI ? "npm run build && npm run start" : "npm run dev",
+    command: isCI ? "pnpm run build && pnpm run start" : "pnpm run dev",
 
     url: "http://localhost:3000",
 
