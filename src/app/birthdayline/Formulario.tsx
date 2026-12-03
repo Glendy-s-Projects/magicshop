@@ -23,6 +23,12 @@ const Formulario = () => {
     { 
       id: "Jimin", 
       name: "Jimin", 
+      bg: "bg-linear-to-r from-blue-600 via-blue-800 to-cyan-900", 
+      selectedBg: "bg-linear-to-r from-indigo-900 via-blue-500 to-cyan-900 font-bold" 
+    },
+    { 
+      id: "Jin", 
+      name: "Jin", 
       bg: "bg-linear-to-r from-red-600 via-rose-800 to-orange-900", 
       selectedBg: "bg-linear-to-r from-gray-900 via-rose-500 to-orange-900 ring-white font-bold" 
     },
@@ -51,7 +57,8 @@ const Formulario = () => {
             placeholder="Your Name"
             className="text-black text-base text-center placeholder:text-gray-500 border bg-gray-100"
           />
-          <div className="py-2 flex flex-row items-center justify-center gap-2">
+          {/* antes flex flex-row ---  despues grid grid-cols-2*/}
+          <div className="py-2 grid grid-cols-2 items-center justify-center gap-2">
             {options.map((option) => {
               const isSelected = diseño === option.name;
               return (

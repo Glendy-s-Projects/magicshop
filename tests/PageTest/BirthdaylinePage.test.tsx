@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import SeptemberLine from "@/app/birthdayline/page";
+import BirthdayLine from "@/app/birthdayline/page";
 import useRequestInfo from "@/hooks/useRequestInfo";
 
 jest.mock("@/hooks/useRequestInfo", () => ({
@@ -9,15 +9,15 @@ jest.mock("@/hooks/useRequestInfo", () => ({
 
 jest.mock("@/app/birthdayline/Formulario", () => ({
   __esModule: true,
-  default: () => <div data-testid="septemberline-formulario">Formulario</div>,
+  default: () => <div data-testid="birthdayline-formulario">Formulario</div>,
 }));
 
 jest.mock("@/app/birthdayline/Resultado", () => ({
   __esModule: true,
-  default: () => <div data-testid="septemberline-resultado">Resultado</div>,
+  default: () => <div data-testid="birthdayline-resultado">Resultado</div>,
 }));
 
-describe("Página Septemberline", () => {
+describe("Página Birthdayline", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
@@ -28,11 +28,11 @@ describe("Página Septemberline", () => {
       resultado: false,
     });
 
-    render(<SeptemberLine />);
+    render(<BirthdayLine />);
 
-    expect(screen.getByTestId("septemberline-formulario")).toBeInTheDocument();
+    expect(screen.getByTestId("birthdayline-formulario")).toBeInTheDocument();
     expect(
-      screen.queryByTestId("septemberline-resultado"),
+      screen.queryByTestId("birthdayline-resultado"),
     ).not.toBeInTheDocument();
   });
 
@@ -42,11 +42,11 @@ describe("Página Septemberline", () => {
       resultado: true,
     });
 
-    render(<SeptemberLine />);
+    render(<BirthdayLine />);
 
-    expect(screen.getByTestId("septemberline-resultado")).toBeInTheDocument();
+    expect(screen.getByTestId("birthdayline-resultado")).toBeInTheDocument();
     expect(
-      screen.queryByTestId("septemberline-formulario"),
+      screen.queryByTestId("birthdayline-formulario"),
     ).not.toBeInTheDocument();
   });
 
@@ -56,13 +56,13 @@ describe("Página Septemberline", () => {
       resultado: false,
     });
 
-    render(<SeptemberLine />);
+    render(<BirthdayLine />);
 
     expect(
-      screen.queryByTestId("septemberline-formulario"),
+      screen.queryByTestId("birthdayline-formulario"),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByTestId("septemberline-resultado"),
+      screen.queryByTestId("birthdayline-resultado"),
     ).not.toBeInTheDocument();
   });
 });
