@@ -42,11 +42,32 @@ describe("Formulario Septemberline", () => {
     expect(screen.getByTestId("form")).toBeInTheDocument();
   });
 
-  it("muestra las opciones de Namjoon, Jungkook y Jimin", () => {
+  it("muestra las opciones de Namjoon, Jungkook, Jimin y Jin", () => {
     render(<Formulario />);
     expect(screen.getByText("Namjoon")).toBeInTheDocument();
     expect(screen.getByText("Jungkook")).toBeInTheDocument();
     expect(screen.getByText("Jimin")).toBeInTheDocument();
+    expect(screen.getByText("Jin")).toBeInTheDocument();
+  });
+
+  it("permite seleccionar Jin cuando se ingresó un nombre", () => {
+    (useRequestInfo as jest.Mock).mockReturnValue({
+      usuario: { name: "ARMY", diseño: "" },
+      handleNameH: mockHandleNameH,
+      handleSubmit: mockHandleSubmit,
+      usuarioGenerado: mockUsuarioGenerado,
+      maxFromLimitH: 16,
+      isMaxFromLimitReachedH: false,
+      charCountFrom: 0,
+    });
+
+    render(<Formulario />);
+    const jinOption = screen.getByLabelText("Jin");
+
+    expect(jinOption).toBeEnabled();
+    fireEvent.click(jinOption);
+
+    expect(mockUsuarioGenerado).toHaveBeenCalledTimes(1);
   });
 
   it("envía el cambio del campo de nombre a su manejador", () => {
