@@ -30,7 +30,7 @@ const ImageResult = () => {
       />
       <div className="absolute top-0 left-0 w-full h-full flex items-end justify-end">
         <div className="flex flex-col items-center justify-center px-4 text-center">
-          <span className={`text-xs font-extrabold text-white  drop-shadow-md p-2 backdrop-blur-2xl `}>
+          <span className={`text-xs font-extrabold text-white  drop-shadow-md p-2 backdrop-blur-xs bg-neutral-950/75`}>
            With Love - {name}
           </span>
 
