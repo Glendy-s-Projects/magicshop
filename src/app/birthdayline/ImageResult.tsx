@@ -45,10 +45,10 @@ const ImageResult = () => {
         <div className="overflow-hidden rounded-xl" ref={emblaRef}>
           <div className="flex">
             <div className="flex-[0_0_100%] min-w-0 relative">
-              {renderImage("/septemberline/Namjoon-Birthday.webp", "Namjoon Birthday")}
+              {renderImage("/birthdayline/Namjoon-Birthday.webp", "Namjoon Birthday")}
             </div>
             <div className="flex-[0_0_100%] min-w-0 relative">
-              {renderImage("/septemberline/Jungkook-Birthday.webp", "Jungkook Birthday")}
+              {renderImage("/birthdayline/Jungkook-Birthday.webp", "Jungkook Birthday")}
             </div>
             
           </div>
@@ -71,13 +71,15 @@ const ImageResult = () => {
   }
 
   // Single selection
-  const imageSrc = diseño === "Namjoon" 
-    ? "/septemberline/Namjoon-Birthday.webp" 
+  const imageSrc = diseño === "Namjoon"
+    ? "/birthdayline/Namjoon-Birthday.webp"
     :  diseño === "Jungkook"
-    ? "/septemberline/Jungkook-Birthday.webp" 
+    ? "/birthdayline/Jungkook-Birthday.webp"
     :  diseño === "Jimin" 
-    ? "/septemberline/Jimin-Birthday.webp"
-    : "/septemberline/Seokjin-Birthday.webp"
+    ? "/birthdayline/Jimin-Birthday.webp"
+    : diseño === "Jin"
+    ? "/birthdayline/Seokjin-Birthday.webp"
+    : "/birthdayline/Taehyung-Birthday.webp"
 
   return (
     <div className={`shadow-md rounded-xl w-96 max-w-full relative `}>
