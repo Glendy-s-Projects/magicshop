@@ -121,6 +121,6 @@ export const LinkRoutes: LinkRoutesTypes[] = [
     id: 19, 
     name: "JK and RM's Birthday 2026",
     path: "/birthdayline",
-    image: "/Logos/septemberline.webp",
+    image: "/Logos/birthdayline.webp",
   }
 ];

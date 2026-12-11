@@ -46,12 +46,13 @@ describe("Formulario Birthdayline", () => {
     expect(screen.getByTestId("form")).toBeInTheDocument();
   });
 
-  it("muestra las opciones de Namjoon, Jungkook, Jimin y Jin", () => {
+  it("muestra las opciones de Namjoon, Jungkook, Jimin, Jin y Taehyung", () => {
     render(<Formulario />);
     expect(screen.getByText("Namjoon")).toBeInTheDocument();
     expect(screen.getByText("Jungkook")).toBeInTheDocument();
     expect(screen.getByText("Jimin")).toBeInTheDocument();
     expect(screen.getByText("Jin")).toBeInTheDocument();
+    expect(screen.getByText("Taehyung")).toBeInTheDocument();
   });
 
   it("envía el cambio del campo de nombre a su manejador", () => {
@@ -68,7 +69,7 @@ describe("Formulario Birthdayline", () => {
     render(<Formulario />);
 
     const radios = screen.getAllByRole("radio");
-    expect(radios).toHaveLength(4);
+    expect(radios).toHaveLength(5);
     radios.forEach((radio) => {
       expect(radio).toBeDisabled();
     });
