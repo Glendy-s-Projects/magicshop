@@ -32,6 +32,12 @@ const Formulario = () => {
       bg: "bg-linear-to-r from-red-600 via-rose-800 to-orange-900", 
       selectedBg: "bg-linear-to-r from-gray-900 via-rose-500 to-orange-900 ring-white font-bold" 
     },
+    {
+      id: 'Taehyung',
+      name: 'Taehyung',
+      bg: 'bg-linear-to-r from-red-600 via-rose-800 to-orange-900',
+      selectedBg: "bg-linear-to-r from-gray-900 via-rose-500 to-orange-900 ring-white font-bold"
+    }
     // { 
     //   id: "Both", 
     //   name: "Both", 
@@ -58,13 +64,14 @@ const Formulario = () => {
             className="text-black text-base text-center placeholder:text-gray-500 border bg-gray-100"
           />
           {/* antes flex flex-row ---  despues grid grid-cols-2*/}
-          <div className="py-2 grid grid-cols-2 items-center justify-center gap-2">
+          <div className="py-2 flex flex-wrap items-center justify-center gap-2">
             {options.map((option) => {
               const isSelected = diseño === option.name;
               return (
                 <label
                   key={option.id}
-                  className={`flex items-center justify-center gap-2 p-2 rounded-md text-white cursor-pointer transition-all text-sm ${
+                  className={`flex items-center justify-center gap-2 p-2 rounded-md text-white cursor-pointer transition-all
+                    text-sm w-[calc(50%-0.25rem)] ${
                     !name ? "opacity-50 cursor-not-allowed" : ""
                   } ${isSelected ? option.selectedBg : option.bg}`}
                 >

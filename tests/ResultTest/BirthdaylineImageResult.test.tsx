@@ -34,10 +34,11 @@ describe("ImageResult Birthdayline", () => {
   });
 
   it.each([
-    ["Namjoon", "/septemberline/Namjoon-Birthday.webp", "Namjoon Birthday"],
-    ["Jungkook", "/septemberline/Jungkook-Birthday.webp", "Jungkook Birthday"],
-    ["Jimin", "/septemberline/Jimin-Birthday.webp", "Jimin Birthday"],
-    ["Jin", "/septemberline/Seokjin-Birthday.webp", "Jin Birthday"],
+    ["Namjoon", "/birthdayline/Namjoon-Birthday.webp", "Namjoon Birthday"],
+    ["Jungkook", "/birthdayline/Jungkook-Birthday.webp", "Jungkook Birthday"],
+    ["Jimin", "/birthdayline/Jimin-Birthday.webp", "Jimin Birthday"],
+    ["Jin", "/birthdayline/Seokjin-Birthday.webp", "Jin Birthday"],
+    ["Taehyung", "/birthdayline/Taehyung-Birthday.webp", "Taehyung Birthday"],
   ])(
     "renderiza la imagen correspondiente para %s con el nombre del usuario",
     (diseño, expectedSrc, expectedAlt) => {
@@ -65,11 +66,11 @@ describe("ImageResult Birthdayline", () => {
     const jungkookImg = screen.getByRole("img", { name: "Jungkook Birthday" });
     expect(namjoonImg).toHaveAttribute(
       "src",
-      "/septemberline/Namjoon-Birthday.webp",
+      "/birthdayline/Namjoon-Birthday.webp",
     );
     expect(jungkookImg).toHaveAttribute(
       "src",
-      "/septemberline/Jungkook-Birthday.webp",
+      "/birthdayline/Jungkook-Birthday.webp",
     );
     expect(screen.getAllByText("With Love - ARMY")).toHaveLength(2);
 
