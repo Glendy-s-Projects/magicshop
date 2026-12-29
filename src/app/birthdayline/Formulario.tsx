@@ -6,7 +6,9 @@ import InputNameUtils from "@/utils/InputNameUtils";
 const Formulario = () => {
   const { usuario, handleSubmit, usuarioGenerado } = useRequestInfo();
   const { name, diseño } = usuario;
-  
+
+
+  // ARRAY DE OPCIONES
   const options = [
     { 
       id: "Namjoon", 
